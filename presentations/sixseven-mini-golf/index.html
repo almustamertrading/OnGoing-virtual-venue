@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SixSeven | People Engagement: Mini Golf Challenge</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --ink: #0a1a12;
+    --green: #00d97e;
+    --deep: #0f7a4a;
+    --forest: #004e2d;
+    --cream: #f4f1ea;
+    --yellow: #ffc233;
+    --orange: #f26a1b;
+    --muted: #6b7570;
+    --muted-dk: #a9b5ae;
+    --head: "Arial Black", "Inter Display", "Inter", sans-serif;
+    --body: Arial, "Inter", "Liberation Sans", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #222; }
+  body { font-family: var(--body); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide {
+    width: 1280px; height: 720px; position: relative; overflow: hidden;
+    break-after: page; page-break-after: always;
+  }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  @media screen { .slide { margin: 0 auto 24px; } }
+
+  .dark  { background: var(--ink); color: #fff; }
+  .cream { background: var(--cream); color: var(--ink); }
+
+  h1, h2, h3, .head { font-family: var(--head); font-weight: 900; letter-spacing: -0.01em; }
+  .eyebrow {
+    display: flex; align-items: center; gap: 14px;
+    font-family: var(--head); font-weight: 900; font-size: 15px; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--deep);
+  }
+  .eyebrow::before { content: ""; width: 30px; height: 6px; background: currentColor; }
+  .dark .eyebrow { color: var(--green); }
+  .g  { color: var(--deep); }
+  .dark .g { color: var(--green); }
+
+  .footer {
+    position: absolute; left: 58px; right: 58px; bottom: 26px;
+    display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
+  }
+  .dark .footer { color: var(--muted-dk); }
+
+  .dot {
+    flex: none; width: 58px; height: 58px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: var(--head); font-weight: 900; font-size: 20px; color: var(--ink);
+  }
+  .bg-green { background: var(--green); } .bg-yellow { background: var(--yellow); } .bg-orange { background: var(--orange); }
+
+  /* ---------- 1 + 6: centered cover ---------- */
+  .center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+  }
+  .cover-logo { width: 300px; height: auto; display: block; }
+  .cover-rule { width: 64px; height: 6px; background: var(--green); margin: 46px 0 40px; }
+  .cover h1 { font-size: 104px; line-height: 1; color: #fff; }
+  .cover h2 { font-size: 56px; line-height: 1.1; color: var(--green); margin-top: 22px; }
+
+  /* ---------- 2: value ---------- */
+  .s2-photo { position: absolute; left: 0; top: 0; width: 470px; height: 720px; object-fit: cover; object-position: 30% 50%; }
+  .s2-body { position: absolute; left: 540px; right: 64px; top: 62px; }
+  .s2-body h2 { font-size: 50px; line-height: 1.12; margin-top: 22px; }
+  .points { margin-top: 36px; display: flex; flex-direction: column; gap: 26px; }
+  .point { display: flex; gap: 26px; align-items: flex-start; }
+  .point h3 { font-size: 23px; margin-bottom: 6px; }
+  .point p { font-size: 16.5px; line-height: 1.42; color: var(--muted); }
+  .value-bar {
+    margin-top: 34px; background: var(--forest); color: #fff; padding: 18px 24px;
+    font-size: 16.5px; line-height: 1.4; border-left: 8px solid var(--green);
+  }
+  .value-bar b { font-family: var(--head); font-weight: 900; color: var(--green); }
+
+  /* ---------- 3: idea ---------- */
+  .s3-body { position: absolute; left: 58px; top: 58px; width: 590px; }
+  .s3-body h2 { font-size: 50px; line-height: 1.1; margin-top: 20px; }
+  .lead { font-size: 18px; line-height: 1.5; color: #dfe7e2; margin-top: 20px; }
+  .lead b { color: #fff; }
+  .kit { margin-top: 26px; display: flex; flex-direction: column; gap: 13px; }
+  .kit-item { display: flex; gap: 18px; align-items: center; }
+  .kit-item .dot { width: 38px; height: 38px; font-size: 16px; background: var(--green); }
+  .kit-item b { font-family: var(--head); font-weight: 900; font-size: 17px; display: block; }
+  .kit-item span { font-size: 14.5px; color: var(--muted-dk); }
+  .s3-photos { position: absolute; top: 58px; right: 58px; bottom: 58px; display: flex; gap: 14px; }
+  .ph { position: relative; height: 100%; overflow: hidden; }
+  .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph .dot { position: absolute; width: 40px; height: 40px; font-size: 16px; background: var(--green); transform: translate(-50%, -50%); }
+
+  /* ---------- 4: rules + photos ---------- */
+  .s4-head { position: absolute; left: 58px; top: 54px; right: 58px; }
+  .s4-head h2 { font-size: 46px; line-height: 1.1; margin-top: 18px; }
+  .rules { position: absolute; left: 58px; top: 196px; width: 470px; display: flex; flex-direction: column; gap: 18px; }
+  .rule { display: flex; gap: 22px; align-items: flex-start; }
+  .rule .dot { width: 50px; height: 50px; font-size: 19px; }
+  .rule h3 { font-size: 20px; margin-bottom: 5px; }
+  .rule p { font-size: 15.5px; line-height: 1.42; color: var(--muted); }
+  .mosaic {
+    position: absolute; left: 570px; right: 58px; top: 196px; bottom: 74px;
+    display: grid; grid-template-columns: 1fr 1fr 0.9fr 0.9fr; grid-template-rows: 1fr 1fr; gap: 12px;
+  }
+  .mosaic div { overflow: hidden; }
+  .mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .m-a { grid-column: 1 / 3; grid-row: 1 / 3; }
+  .m-b { grid-column: 3 / 5; grid-row: 1; }
+  .m-c { grid-column: 3; grid-row: 2; }
+  .m-d { grid-column: 4; grid-row: 2; }
+  .track-strip { position: absolute; left: 58px; width: 470px; top: 566px; }
+  .track-strip .line { position: absolute; left: 20px; right: 20px; top: 19px; height: 5px; background: var(--deep); }
+  .track-strip .nodes { position: relative; display: flex; justify-content: space-between; }
+  .track-strip .n { width: 42px; text-align: center; }
+  .track-strip .n i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; font-style: normal; font-family: var(--head); font-weight: 900; font-size: 17px; color: var(--ink); }
+  .track-strip .n small { display: block; margin-top: 7px; font-family: var(--head); font-weight: 900; font-size: 11px; letter-spacing: 0.05em; color: var(--orange); white-space: nowrap; margin-left: -20px; margin-right: -20px; }
+  .caption { position: absolute; right: 58px; top: 160px; font-size: 13.5px; color: var(--muted); }
+
+  /* ---------- 5: logistics ---------- */
+  .s5-head { position: absolute; left: 58px; top: 54px; right: 58px; }
+  .s5-head h2 { font-size: 46px; line-height: 1.1; margin-top: 18px; }
+  .cards {
+    position: absolute; left: 58px; right: 58px; top: 196px;
+    display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 30px; row-gap: 40px;
+  }
+  .card { border-top: 5px solid var(--green); padding-top: 16px; min-height: 150px; }
+  .card.y { border-color: var(--yellow); }
+  .card .num { font-family: var(--head); font-weight: 900; font-size: 15px; color: var(--green); letter-spacing: 0.04em; }
+  .card.y .num { color: var(--yellow); }
+  .card h3 { font-size: 23px; margin: 8px 0 10px; color: #fff; }
+  .card p { font-size: 16px; line-height: 1.45; color: var(--muted-dk); }
+  .tbc {
+    display: inline-block; min-width: 46px; padding: 0 6px; margin: 0 2px;
+    border: 1.5px dashed var(--yellow); color: var(--yellow); font-weight: 700; text-align: center; line-height: 1.3;
+  }
+  .included {
+    position: absolute; left: 58px; right: 58px; bottom: 66px;
+    background: rgba(255,255,255,0.06); border-left: 6px solid var(--green);
+    padding: 15px 22px; font-size: 15px; line-height: 1.45; color: #dfe7e2;
+    display: flex; justify-content: space-between; gap: 30px;
+  }
+  .included b { font-family: var(--head); font-weight: 900; color: #fff; }
+  .included .price { flex: none; color: var(--green); font-weight: 700; }
+
+  /* ---------- 6: contacts ---------- */
+  .closing .tag { font-size: 64px; line-height: 1.05; color: #fff; }
+  .closing .tag span { color: var(--green); }
+  .closing .sub { font-size: 20px; color: var(--muted-dk); margin-top: 18px; }
+  .contacts { display: flex; gap: 64px; margin-top: 50px; justify-content: center; }
+  .contact { text-align: center; }
+  .contact .lbl { font-family: var(--head); font-weight: 900; font-size: 13px; letter-spacing: 0.08em; color: var(--green); }
+  .contact .val { font-size: 19px; color: #fff; margin-top: 8px; }
+  .bottom-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- 1. LANDING -->
+<section class="slide dark cover">
+  <div class="center">
+    <img class="cover-logo" src="assets/logo.png" alt="SixSeven Sports">
+    <div class="cover-rule"></div>
+    <h1>People engagement</h1>
+    <h2>Mini golf challenge</h2>
+  </div>
+  <div class="bottom-bar"></div>
+</section>
+
+<!-- 2. VALUE & PURPOSE -->
+<section class="slide cream">
+  <img class="s2-photo" src="assets/player-putting.jpg" alt="">
+  <div class="s2-body">
+    <div class="eyebrow">Value &amp; purpose</div>
+    <h2>Play together.<br><span class="g">Work better together.</span></h2>
+    <div class="points">
+      <div class="point">
+        <div class="dot bg-green">01</div>
+        <div>
+          <h3>People engagement</h3>
+          <p>Gets people away from desks and phones and into one shared moment. No skill needed, so everyone joins in.</p>
+        </div>
+      </div>
+      <div class="point">
+        <div class="dot bg-yellow">02</div>
+        <div>
+          <h3>Teamwork</h3>
+          <p>Players cheer, coach and compete side by side. Departments mix and colleagues connect outside the meeting room.</p>
+        </div>
+      </div>
+      <div class="point">
+        <div class="dot bg-orange">03</div>
+        <div>
+          <h3>Activation</h3>
+          <p>A live, hands-on attraction that pulls a crowd and turns an empty corridor, lobby or event zone into the place to be.</p>
+        </div>
+      </div>
+    </div>
+    <div class="value-bar"><b>The value for your company:</b> higher morale, stronger teams and an event people remember and talk about.</div>
+  </div>
+  <div class="footer"><span>SixSeven &nbsp;|&nbsp; Mini Golf Challenge</span><span>02</span></div>
+</section>
+
+<!-- 3. THE IDEA -->
+<section class="slide dark">
+  <div class="s3-body">
+    <div class="eyebrow">The idea</div>
+    <h2>Mini golf.<br><span class="g">Golf made simple.</span></h2>
+    <p class="lead">Players use a putter to roll a ball along a short turf track, past obstacles and into the hole, in as few shots as possible. No swing, no experience, no special kit.</p>
+    <p class="lead"><b>Our challenge course is 6 portable tracks</b>, set up at your venue and played one after another.</p>
+    <div class="kit">
+      <div class="kit-item"><div class="dot">1</div><div><b>Curved black frame</b><span>A rounded edge that keeps the ball in play.</span></div></div>
+      <div class="kit-item"><div class="dot">2</div><div><b>Green turf surface</b><span>A smooth, even roll on any flat floor.</span></div></div>
+      <div class="kit-item"><div class="dot">3</div><div><b>Wooden arch tunnel</b><span>The classic shot through the middle.</span></div></div>
+      <div class="kit-item"><div class="dot">4</div><div><b>Movable colour blocks</b><span>Change the angle and the difficulty in seconds.</span></div></div>
+      <div class="kit-item"><div class="dot">5</div><div><b>Putters and balls</b><span>Adult and kid sizes, with a standing rack.</span></div></div>
+    </div>
+  </div>
+  <div class="s3-photos">
+    <div class="ph" style="width:302px">
+      <img src="assets/kit-track.jpg" alt="">
+      <div class="dot" style="left:33%;top:41%">3</div>
+      <div class="dot" style="left:47%;top:66%">4</div>
+      <div class="dot" style="left:79%;top:71%">2</div>
+      <div class="dot" style="left:87%;top:89%">1</div>
+    </div>
+    <div class="ph" style="width:233px">
+      <img src="assets/kit-rack.jpg" alt="">
+      <div class="dot" style="left:27%;top:73%">5</div>
+    </div>
+  </div>
+  <div class="footer"><span>SixSeven &nbsp;|&nbsp; Mini Golf Challenge</span><span>03</span></div>
+</section>
+
+<!-- 4. RULES + WHAT IT LOOKS LIKE -->
+<section class="slide cream">
+  <div class="s4-head">
+    <div class="eyebrow">How to play</div>
+    <h2>Simple rules. <span class="g">Real competition.</span></h2>
+  </div>
+  <div class="caption">Photos from our previous event.</div>
+  <div class="rules">
+    <div class="rule"><div class="dot bg-green">1</div><div><h3>Play the 6 tracks in order</h3><p>Start on track 1, finish it, move to the next and end on track 6.</p></div></div>
+    <div class="rule"><div class="dot bg-yellow">2</div><div><h3>Count every shot</h3><p>Each player writes down their shots for every track on the scorecard.</p></div></div>
+    <div class="rule"><div class="dot bg-orange">3</div><div><h3>About 15 minutes a round</h3><p>Around two minutes per track, so the line keeps moving.</p></div></div>
+    <div class="rule"><div class="dot bg-green">4</div><div><h3>Fewest shots wins</h3><p>The host adds up the 6 scores. The lowest total takes the prize.</p></div></div>
+  </div>
+  <div class="track-strip">
+    <div class="line"></div>
+    <div class="nodes">
+      <div class="n"><i class="bg-green">1</i><small>START</small></div>
+      <div class="n"><i class="bg-yellow">2</i></div>
+      <div class="n"><i class="bg-orange">3</i></div>
+      <div class="n"><i class="bg-green">4</i></div>
+      <div class="n"><i class="bg-yellow">5</i></div>
+      <div class="n"><i class="bg-orange">6</i><small>FINISH</small></div>
+    </div>
+  </div>
+  <div class="mosaic">
+    <div class="m-a"><img src="assets/event-crowd.jpg" style="object-position:58% 50%" alt=""></div>
+    <div class="m-b"><img src="assets/track-wide.jpg" alt=""></div>
+    <div class="m-c"><img src="assets/track-small-a.jpg" alt=""></div>
+    <div class="m-d"><img src="assets/track-players.jpg" style="object-position:50% 40%" alt=""></div>
+  </div>
+  <div class="footer"><span>SixSeven &nbsp;|&nbsp; Mini Golf Challenge</span><span>04</span></div>
+</section>
+
+<!-- 5. LOGISTICS & TECHNICAL -->
+<section class="slide dark">
+  <div class="s5-head">
+    <div class="eyebrow">Logistics &amp; technical</div>
+    <h2>What's included. <span class="g">We handle the rest.</span></h2>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="num">01</div>
+      <h3>No drilling</h3>
+      <p>Each track sits on the floor as one piece. Nothing is fixed to your building and no marks are left behind.</p>
+    </div>
+    <div class="card">
+      <div class="num">02</div>
+      <h3>Sets up anywhere</h3>
+      <p>Indoor or outdoor, on any flat floor: corridors, courtyards, lobbies, malls and event zones.</p>
+    </div>
+    <div class="card">
+      <div class="num">03</div>
+      <h3>Size &amp; measurements</h3>
+      <p>Each track: <span class="tbc">__</span> m × <span class="tbc">__</span> m<br>Full 6-track course: about <span class="tbc">__</span> m² of floor space</p>
+    </div>
+    <div class="card y">
+      <div class="num">04</div>
+      <h3>Our assistant</h3>
+      <p>A trained attendant on site hands out putters, keeps score and runs the queue.</p>
+    </div>
+    <div class="card y">
+      <div class="num">05</div>
+      <h3>Host leading the game</h3>
+      <p>A host opens the challenge, explains the rules, keeps the energy up and announces the winners.</p>
+    </div>
+    <div class="card y">
+      <div class="num">06</div>
+      <h3>Prize for winners</h3>
+      <p>Prizes for the lowest score and for every hole&#8209;in&#8209;one, handed out by the host.</p>
+    </div>
+  </div>
+  <div class="included">
+    <div><b>Also in the package:</b> 6 tracks with arches and blocks · adult and kid putters, balls and rack · scorecards · transport, setup and dismantling</div>
+    <div class="price">Prices on request</div>
+  </div>
+  <div class="footer"><span>SixSeven &nbsp;|&nbsp; Mini Golf Challenge</span><span>05</span></div>
+</section>
+
+<!-- 6. CONTACTS -->
+<section class="slide dark closing">
+  <div class="center">
+    <img class="cover-logo" src="assets/logo.png" alt="SixSeven Sports">
+    <div class="cover-rule"></div>
+    <div class="head tag">Controlled <span>delivery.</span></div>
+    <p class="sub">We bring it, set it up, run it and take it away.</p>
+    <div class="contacts">
+      <div class="contact"><div class="lbl">EMAIL</div><div class="val">info@sixsevenentertainment.com</div></div>
+      <div class="contact"><div class="lbl">WEB</div><div class="val">www.sixsevenentertainment.com</div></div>
+      <div class="contact"><div class="lbl">BASED IN</div><div class="val">Riyadh, Saudi Arabia</div></div>
+    </div>
+  </div>
+  <div class="bottom-bar"></div>
+</section>
+
+</body>
+</html>
